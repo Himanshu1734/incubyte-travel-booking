@@ -29,7 +29,11 @@ export function createApp(options: CreateAppOptions = {}): Express {
 
   if (options.db) {
     const userRepository = new UserRepository(options.db);
-    const authService = new AuthService({ userRepository });
+    const authService = new AuthService({
+      userRepository,
+      jwtSecret: options.jwtSecret,
+      jwtExpiresIn: options.jwtExpiresIn,
+    });
     const authController = new AuthController(authService);
     app.use('/api/auth', createAuthRouter(authController));
   }
