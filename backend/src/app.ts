@@ -57,7 +57,11 @@ export function createApp(options: CreateAppOptions = {}): Express {
     });
     const bookingController = new BookingController(bookingService);
 
-    const travelService = new TravelService({ travelRepository, now: options.now });
+    const travelService = new TravelService({
+      travelRepository,
+      bookingRepository,
+      now: options.now,
+    });
     const travelController = new TravelController(travelService);
     app.use('/api/travels', createTravelRouter(travelController, authenticate, bookingController));
     app.use('/api/bookings', createBookingRouter(bookingController, authenticate));

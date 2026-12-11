@@ -22,6 +22,7 @@ export function createTravelRouter(
   }
 
   router.post('/', authorizeRole('ADMIN'), controller.create);
+  router.post('/:id/add-seats', authorizeRole('ADMIN'), controller.addSeats);
   router.put('/:id', authorizeRole('ADMIN'), controller.update);
   router.delete('/:id', authorizeRole('ADMIN'), controller.remove);
 

@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import { parseSeatQuantityInput } from '../bookings/booking.validation.js';
 import type { TravelService } from './travel.service.js';
 import { parseTravelInput, parseTravelSearchQuery } from './travel.validation.js';
 
@@ -61,6 +62,16 @@ export class TravelController {
     try {
       this.travelService.deleteTravel(String(req.params.id));
       res.status(204).send();
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public addSeats = (req: Request, res: Response, next: NextFunction): void => {
+    try {
+      const seats = parseSeatQuantityInput(req.body);
+      const travel = this.travelService.addSeats(String(req.params.id), seats);
+      res.status(200).json({ travel });
     } catch (error) {
       next(error);
     }

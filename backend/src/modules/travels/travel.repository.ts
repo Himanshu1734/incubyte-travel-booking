@@ -173,4 +173,27 @@ export class TravelRepository {
     const result = this.db.prepare('DELETE FROM travels WHERE id = ?').run(id);
     return result.changes > 0;
   }
+
+  public addSeats(id: string, seats: number, updatedAt: string): TravelRecord | undefined {
+    this.db.exec('BEGIN IMMEDIATE;');
+    try {
+      const result = this.db
+        .prepare(
+          'UPDATE travels SET total_seats = total_seats + ?, available_seats = available_seats + ?, updated_at = ? WHERE id = ?',
+        )
+        .run(seats, seats, updatedAt, id);
+
+      if (result.changes !== 1) {
+        this.db.exec('ROLLBACK;');
+        return undefined;
+      }
+
+      const updated = this.findById(id);
+      this.db.exec('COMMIT;');
+      return updated;
+    } catch (error) {
+      this.db.exec('ROLLBACK;');
+      throw error;
+    }
+  }
 }
