@@ -5,8 +5,11 @@ import { ProtectedRoute } from './components/ProtectedRoute.tsx';
 import { DashboardPage } from './pages/DashboardPage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
+import { MyBookingsPage } from './pages/MyBookingsPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { RegisterPage } from './pages/RegisterPage.tsx';
+import { TravelDetailPage } from './pages/TravelDetailPage.tsx';
+import { TravelsPage } from './pages/TravelsPage.tsx';
 
 export function App() {
   return (
@@ -17,6 +20,30 @@ export function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route
+            path="/travels"
+            element={
+              <ProtectedRoute>
+                <TravelsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/travels/:id"
+            element={
+              <ProtectedRoute>
+                <TravelDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-bookings"
+            element={
+              <ProtectedRoute>
+                <MyBookingsPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/dashboard"
             element={
