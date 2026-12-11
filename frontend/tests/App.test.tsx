@@ -19,7 +19,7 @@ describe('Travel Booking System Routing & Shell', () => {
     renderWithRouter('/');
 
     expect(
-      screen.getByRole('heading', { name: /Travel Booking System/i, level: 1 }),
+      screen.getByRole('heading', { name: /Your Next Journey Starts Here/i, level: 1 }),
     ).toBeInTheDocument();
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();

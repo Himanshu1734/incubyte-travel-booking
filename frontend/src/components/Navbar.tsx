@@ -39,10 +39,10 @@ export function Navbar() {
           </span>
           <div>
             <span className="block text-base font-bold tracking-tight sm:text-lg">
-              Travel Booking System
+              TripVista
             </span>
             <span className="block text-[11px] font-medium uppercase tracking-wider text-teal-700">
-              India Intercity · Demo
+              Travel Booking System
             </span>
           </div>
         </Link>
