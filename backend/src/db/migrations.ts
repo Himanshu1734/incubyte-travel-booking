@@ -28,6 +28,29 @@ export const MIGRATIONS: readonly Migration[] = [
       ADD COLUMN role TEXT NOT NULL DEFAULT 'USER' CHECK (role IN ('USER', 'ADMIN'));
     `,
   },
+  {
+    id: '003',
+    name: '003_create_travels_table',
+    up: `
+      CREATE TABLE IF NOT EXISTS travels (
+        id TEXT PRIMARY KEY,
+        travel_code TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        category TEXT NOT NULL CHECK (category IN ('Bus', 'Train', 'Flight')),
+        origin TEXT NOT NULL,
+        destination TEXT NOT NULL,
+        departure_time TEXT NOT NULL,
+        arrival_time TEXT NOT NULL,
+        price_paise INTEGER NOT NULL CHECK (price_paise > 0),
+        total_seats INTEGER NOT NULL CHECK (total_seats > 0),
+        available_seats INTEGER NOT NULL CHECK (available_seats >= 0 AND available_seats <= total_seats),
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        CHECK (origin <> destination),
+        CHECK (departure_time < arrival_time)
+      );
+    `,
+  },
 ];
 
 export function runMigrations(db: DatabaseSync): void {
