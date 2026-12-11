@@ -26,7 +26,7 @@
 
 | Suite | Statements | Branches | Functions | Lines |
 | :--- | :--- | :--- | :--- | :--- |
-| **Backend** *(pre-rate-limit baseline, 43 tests)* | `83.35%` | `84.19%` | `95.78%` | `83.35%` |
+| **Backend** *(44 tests, including rate limiting)* | `83.47%` | `84.42%` | `95.83%` | `83.47%` |
 | **Frontend** *(35 tests)* | `85.19%` | `76.62%` | `64.10%` | `85.19%` |
 
 ---
