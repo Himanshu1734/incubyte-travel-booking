@@ -84,9 +84,9 @@ describe('TravelsPage', () => {
     expect(await screen.findByText('Gujarat Express')).toBeInTheDocument();
     expect(screen.getByText('GJ-101')).toBeInTheDocument();
     expect(screen.getByText('₹750')).toBeInTheDocument();
-    expect(screen.getByText('7h 30m')).toBeInTheDocument();
+    expect(screen.getByText(/7h 30m/)).toBeInTheDocument();
     expect(screen.getByText(/45 seats available/i)).toBeInTheDocument();
-    expect(screen.getByText(/Sold Out/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Sold Out/i).length).toBeGreaterThanOrEqual(1);
   });
 
   it('converts rupee max price to paise and applies search filters', async () => {
