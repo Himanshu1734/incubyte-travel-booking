@@ -3,6 +3,7 @@ import express, { type Express } from 'express';
 import type { DatabaseSync } from 'node:sqlite';
 import { createAuthenticateMiddleware } from './middleware/authenticate.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { createAuthRateLimiter } from './middleware/rateLimit.js';
 import { AuthController } from './modules/auth/auth.controller.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
@@ -23,6 +24,8 @@ export interface CreateAppOptions {
   jwtSecret?: string;
   jwtExpiresIn?: string;
   now?: () => Date;
+  authRateLimitWindowMs?: number;
+  authRateLimitMax?: number;
 }
 
 export function createApp(options: CreateAppOptions = {}): Express {
@@ -46,7 +49,15 @@ export function createApp(options: CreateAppOptions = {}): Express {
     });
     const authController = new AuthController(authService);
     const authenticate = createAuthenticateMiddleware(options.jwtSecret);
-    app.use('/api/auth', createAuthRouter(authController, authenticate));
+    const loginLimiter = createAuthRateLimiter({
+      windowMs: options.authRateLimitWindowMs,
+      max: options.authRateLimitMax,
+    });
+    const registerLimiter = createAuthRateLimiter({
+      windowMs: options.authRateLimitWindowMs,
+      max: options.authRateLimitMax,
+    });
+    app.use('/api/auth', createAuthRouter(authController, authenticate, loginLimiter, registerLimiter));
 
     const travelRepository = new TravelRepository(options.db);
     const bookingRepository = new BookingRepository(options.db);
