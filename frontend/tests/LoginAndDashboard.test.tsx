@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/App.tsx';
 import * as authApi from '../src/api/authApi.ts';
+import * as bookingApi from '../src/api/bookingApi.ts';
 import { AuthProvider } from '../src/context/AuthContext.tsx';
 
 function renderAt(initialRoute = '/login') {
@@ -132,6 +133,7 @@ describe('LoginPage & Protected Dashboard', () => {
         createdAt: '2026-12-11T00:00:00.000Z',
       },
     });
+    vi.spyOn(bookingApi, 'getMyBookings').mockResolvedValue([]);
     vi.spyOn(authApi, 'getCurrentUser').mockRejectedValue(
       new authApi.ApiError(401, 'UNAUTHORIZED', 'Invalid or expired authentication token.'),
     );
