@@ -43,3 +43,70 @@ export async function getTravelById(token: string, id: string): Promise<TravelSe
   });
   return data.travel;
 }
+
+export interface UpsertTravelPayload {
+  travelCode: string;
+  name: string;
+  category: 'Bus' | 'Train' | 'Flight';
+  origin: string;
+  destination: string;
+  departureTime: string;
+  arrivalTime: string;
+  pricePaise: number;
+  totalSeats: number;
+  availableSeats: number;
+}
+
+export async function createTravel(
+  token: string,
+  payload: UpsertTravelPayload,
+): Promise<TravelServiceItem> {
+  const data = await requestJson<{ travel: TravelServiceItem }>('/travels', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  return data.travel;
+}
+
+export async function updateTravel(
+  token: string,
+  id: string,
+  payload: UpsertTravelPayload,
+): Promise<TravelServiceItem> {
+  const data = await requestJson<{ travel: TravelServiceItem }>(`/travels/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  return data.travel;
+}
+
+export async function deleteTravel(token: string, id: string): Promise<void> {
+  await requestJson<null>(`/travels/${id}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export async function addTravelSeats(
+  token: string,
+  id: string,
+  seats: number,
+): Promise<TravelServiceItem> {
+  const data = await requestJson<{ travel: TravelServiceItem }>(`/travels/${id}/add-seats`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ seats }),
+  });
+  return data.travel;
+}

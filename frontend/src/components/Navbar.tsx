@@ -98,6 +98,14 @@ export function Navbar() {
               >
                 Dashboard
               </Link>
+              {user?.role === 'ADMIN' && (
+                <Link
+                  to="/admin"
+                  className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-teal-300 hover:bg-slate-800"
+                >
+                  Admin
+                </Link>
+              )}
               <span className="ml-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
                 {user?.name}
               </span>
@@ -160,6 +168,15 @@ export function Navbar() {
                 >
                   Dashboard
                 </Link>
+                {user?.role === 'ADMIN' && (
+                  <Link
+                    to="/admin"
+                    onClick={() => setMobileOpen(false)}
+                    className="rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-teal-300"
+                  >
+                    Admin
+                  </Link>
+                )}
                 <Button variant="outline" onClick={handleLogout} className="mt-1 w-full">
                   Logout
                 </Button>
