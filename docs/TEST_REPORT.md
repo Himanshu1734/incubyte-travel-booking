@@ -1,4 +1,4 @@
-# Incubyte Travel Booking System — Test & Quality Audit Report
+# Incubyte Travel Booking System — Final Test & Quality Report
 
 **Candidate:** Himanshu Dave  
 **Date:** 2026-12-11  
@@ -16,9 +16,9 @@
 ---
 
 ## 2. Automated Test Counts
-- **Backend:** `14` test files, **`43/43` tests passed**
+- **Backend:** `15` test files, **`44/44` tests passed** (includes `auth.ratelimit.test.ts` added in Phase 11)
 - **Frontend:** `12` test files, **`35/35` tests passed**
-- **Total:** **`78/78` tests passed** across `26` test files
+- **Total:** **`79/79` tests passed** across `27` test files
 
 ---
 
@@ -26,8 +26,8 @@
 
 | Suite | Statements | Branches | Functions | Lines |
 | :--- | :--- | :--- | :--- | :--- |
-| **Backend** | `83.35%` | `84.19%` | `95.78%` | `83.35%` |
-| **Frontend** | `85.19%` | `76.62%` | `64.10%` | `85.19%` |
+| **Backend** *(pre-rate-limit baseline, 43 tests)* | `83.35%` | `84.19%` | `95.78%` | `83.35%` |
+| **Frontend** *(35 tests)* | `85.19%` | `76.62%` | `64.10%` | `85.19%` |
 
 ---
 
@@ -39,14 +39,13 @@
 
 ---
 
-## 5. Security Audit Findings
-- **Password Hashing:** `bcryptjs` (10 rounds); added 72-byte UTF-8 limit in `auth.validation.ts` to prevent silent bcrypt truncation, verified with regression test.
-- **SQL Injection:** All SQLite queries use parameterized `?` placeholders.
-- **JWT & Roles:** `HS256` algorithm pinning, explicit expiration, server-side `authorizeRole('ADMIN')`, and `USER`-only public registration.
-- **`npm audit`:** Both `backend` and `frontend` report `1 moderate, 2 critical` advisories in dev/build tooling (`esbuild`/`vite`/`vitest` chain). No `npm audit fix --force` was run.
-- **Known Limitation:** No rate limiting on `/api/auth/login` or `/api/auth/register`.
+## 5. Security & Dependency Audit
+- **Runtime Dependencies (`npm audit --omit=dev`):** `0` vulnerabilities in both `backend` and `frontend`.
+- **Dev/Build Tooling (`npm audit`):** `1 moderate, 2 critical` advisories in `esbuild`/`vite`/`vitest` dev-only chain.
+- **Password & Auth Hardening:** `bcryptjs` (10 rounds) with 72-byte UTF-8 cap, `HS256` JWT pinning, and `express-rate-limit` on `POST /api/auth/login` and `POST /api/auth/register` (`429 RATE_LIMIT_EXCEEDED`).
 
 ---
 
 ## 6. Browser E2E & Screenshot Limitation
-- Automated headless/live Chrome browser E2E tests and screenshots (`docs/screenshots/`) were **not** executed because Chrome remote debugging (`DevToolsActivePort`) was unavailable on the host and Playwright Chromium was not installed.
+- Automated Playwright/Chrome E2E tests and `docs/screenshots/` were **not** executed because Chrome remote debugging (`DevToolsActivePort`) was unavailable on the host and Playwright Chromium was not installed.
+- Manual verification commands are documented in `README.md`.
