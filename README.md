@@ -3,51 +3,163 @@
 **Candidate:** Himanshu Dave  
 **GitHub:** [Himanshu1734](https://github.com/Himanshu1734/incubyte-travel-booking)
 
-## Project Purpose
+An independent full-stack Travel Booking System built for the **Incubyte Software Craftsperson Apprenticeship Assessment**, emphasizing clean layered architecture, genuine Test-Driven Development (Red-Green-Refactor), atomic SQLite transactions, and transparent AI usage documentation.
 
-An independent full-stack implementation of the **Incubyte Software Craftsperson Apprenticeship Assessment: Travel Booking System**, built incrementally with strict Test-Driven Development (Red-Green-Refactor), clean architecture, and transparent AI usage documentation.
-
-> **Important Requirement Status:** The authentication roles, travel management, booking, cancellation, customer UI, and admin dashboard workflows implemented through Phase 9 are **provisional design decisions** proposed by the candidate with AI assistance. They have not yet been validated against the official Incubyte Travel Booking assessment documents.
+> **Requirement Status:** The official Incubyte Travel Booking assessment document has not yet been reviewed. Travel, booking, cancellation, and admin features are **provisional candidate-proposed requirements** documented in [REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md).
 
 ---
 
-## Current Implementation Status
+## Architecture Overview
 
-**Phase 9 Complete — Admin Dashboard, Travel Management UI & Role-Based Integration:**
-- **Admin Routes (`AdminRoute`):**
-  - `/admin` — Admin Overview with real upcoming-service statistics (total services, Bus/Train/Flight counts, available seats, sold-out count)
-  - `/admin/travels` — Manage Travels table with search/category filters, Add Seats modal (`POST /api/travels/:id/add-seats`), and Delete confirmation modal (`DELETE /api/travels/:id` with `TRAVEL_HAS_BOOKINGS` safeguard)
-  - `/admin/travels/new` & `/admin/travels/:id/edit` — Create & Edit Travel forms with `Asia/Kolkata` (`IST`) datetime conversion, INR-to-paise conversion, and `INVENTORY_CONFLICT` handling
-- **Customer Routes:** `/`, `/travels`, `/travels/:id`, `/my-bookings`, `/dashboard`, `/login`, `/register`, `*`
-- **Admin Provisioning:**
-  ```bash
-  cd backend
-  ADMIN_NAME="Admin User" ADMIN_EMAIL="admin@example.com" ADMIN_PASSWORD="StrongAdminPassword123" npm run admin:provision
-  ```
+```mermaid
+flowchart LR
+  UI["React 19 + Tailwind SPA (Vite)"] -->|"/api/* (JWT Bearer)"| API["Express.js REST API"]
+  API --> MW["Auth, Role & Rate-Limit Middleware"]
+  MW --> SVC["Services (Auth, Travel, Booking)"]
+  SVC --> REPO["Parameterized Repositories"]
+  REPO --> DB[("SQLite (node:sqlite WAL)")]
+```
+
+### Database Entity Relationships
+
+```mermaid
+erDiagram
+  USERS ||--o{ BOOKINGS : places
+  TRAVELS ||--o{ BOOKINGS : receives
+  USERS {
+    text id PK
+    text name
+    text email UK
+    text password_hash
+    text role
+    text created_at
+  }
+  TRAVELS {
+    text id PK
+    text travel_code UK
+    text name
+    text category
+    text origin
+    text destination
+    text departure_time
+    text arrival_time
+    int price_paise
+    int total_seats
+    int available_seats
+  }
+  BOOKINGS {
+    text id PK
+    text booking_reference UK
+    text user_id FK
+    text travel_id FK
+    int seats
+    int unit_price_paise
+    int total_price_paise
+    text status
+    text booked_at
+    text cancelled_at
+  }
+```
+
+### Atomic Booking Transaction Flow
+
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant S as BookingService
+  participant D as SQLite (BEGIN IMMEDIATE)
+  C->>S: POST /api/travels/:id/book { seats }
+  S->>D: Check travel exists & departureTime > now()
+  S->>D: UPDATE travels SET available_seats = available_seats - seats WHERE id = ? AND available_seats >= seats
+  alt changes === 1
+    S->>D: INSERT INTO bookings (unit_price_paise, total_price_paise, CONFIRMED)
+    S->>D: COMMIT
+    S-->>C: 201 Created { booking }
+  else changes === 0
+    S->>D: ROLLBACK
+    S-->>C: 409 INSUFFICIENT_SEATS
+  end
+```
 
 ---
 
-## Testing, Typechecking & Builds
+## Implemented Features
 
-### Backend (`43` tests)
+- **Customer Experience:**
+  - `/` — Travel-inspired hero landing page with Bus/Train/Flight tabs, search form, and featured upcoming demo services
+  - `/register` & `/login` — Accessible forms with client/server validation, password visibility toggle, and loading states
+  - `/travels` — Protected Explore Travels & Search page with rupee-to-paise filters, category/city/date filters, and sold-out guards
+  - `/travels/:id` — Protected Travel Details & Booking page with seat selector, live INR total, and confirmation panel
+  - `/my-bookings` — Protected booking history with `All Bookings` / `Confirmed` / `Cancelled` filters and accessible cancellation dialog
+  - `/dashboard` — Customer dashboard with real booking counts and next upcoming trip
+- **Admin Experience (`ADMIN` role):**
+  - `/admin` — Admin Overview with real upcoming-service statistics
+  - `/admin/travels` — Manage Travels table with search/category filters, Add Seats modal, and Delete confirmation modal (`TRAVEL_HAS_BOOKINGS` safeguard)
+  - `/admin/travels/new` & `/admin/travels/:id/edit` — Create & Edit Travel forms with `Asia/Kolkata` (`IST`) conversion and `INVENTORY_CONFLICT` handling
+
+---
+
+## Setup & Running Locally
+
+### Prerequisites
+- **Node.js** `24.x` (tested on `v24.15.0` with built-in `node:sqlite`)
+- **npm** `11.x` (tested on `11.12.1`)
+
+### 1. Install Dependencies
+```bash
+cd backend && npm ci
+cd ../frontend && npm ci
+```
+
+### 2. Environment Configuration
 ```bash
 cd backend
-npm test
-npm run typecheck
-npm run build
+cp .env.example .env
+# Set JWT_SECRET in .env to a strong random secret (never commit .env)
 ```
 
-### Frontend (`34` tests)
+### 3. Admin Provisioning & Demo Data Seed
 ```bash
-cd frontend
-npm test
-npm run typecheck
-npm run build
+cd backend
+ADMIN_NAME="Admin User" ADMIN_EMAIL="admin@example.com" ADMIN_PASSWORD="StrongAdminPassword123" npm run admin:provision
+npm run seed:travels
 ```
+
+### 4. Start Servers
+```bash
+# Terminal 1 (Backend: http://localhost:4000)
+cd backend && npm run dev
+
+# Terminal 2 (Frontend: http://localhost:5173)
+cd frontend && npm run dev
+```
+
+---
+
+## Security, Pricing & Session Decisions
+
+- **Integer Paise Pricing:** All fares are stored as integer minor units (`pricePaise`) to avoid floating-point rounding errors and formatted in `en-IN` INR on the frontend. Historical prices are snapshotted on `bookings` rows.
+- **Authentication & Rate Limiting:** Passwords are hashed with `bcryptjs` (10 rounds, 72-byte UTF-8 cap). `POST /api/auth/login` and `POST /api/auth/register` are protected by independent `express-rate-limit` limiters (`429 RATE_LIMIT_EXCEEDED`).
+- **In-Memory JWT Storage:** Access tokens are stored in React state (`AuthContext`), never in `localStorage`/`sessionStorage`. Trade-off: refreshing the browser tab clears the session.
+
+---
+
+## Testing, Coverage & CI
+
+- **Backend (`44/44` tests passed):** `cd backend && npm test` | `npm run test:coverage` | `npm run typecheck` | `npm run build`
+- **Frontend (`35/35` tests passed):** `cd frontend && npm test` | `npm run test:coverage` | `npm run typecheck` | `npm run build`
+- **Total:** **`79/79` passing tests** across `27` test files. See [TEST_REPORT.md](docs/TEST_REPORT.md) for full coverage and audit details.
 
 ---
 
 ## My AI Usage
 
-- **Tools Used:** Antigravity (coding agent) and ChatGPT (planning & proposed requirements formulation)
-- **Verification & Ownership:** Every file, test run (`77` total tests), typecheck, production build, and Git commit was verified locally and in GitHub Actions CI.
+- **AI Tools Used:**
+  - **ChatGPT:** Used for project planning, phase-wise prompt structuring, architecture discussions, and proposing provisional business rules.
+  - **Antigravity:** Used for AI-assisted implementation, genuine Red-Green-Refactor TDD, debugging, documentation, and Git workflow.
+- **How TDD & Verification Were Applied:**
+  - Failing tests were written and executed first (RED), followed by minimal implementations (GREEN) and focused refactoring.
+  - Every test count, coverage percentage, typecheck, and build result was verified locally and in GitHub Actions CI.
+- **Original Conversation Histories (`prompts/`):**
+  - Original unedited AI conversation exports must be preserved in `prompts/` prior to final submission.
+  - **Candidate Reflection:** *(To be added personally by Himanshu Dave before final submission.)*
