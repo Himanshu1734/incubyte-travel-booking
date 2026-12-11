@@ -1,9 +1,9 @@
-# Incubyte Travel Booking System
+# TripVista — Travel Booking System
 
 **Candidate:** Himanshu Dave  
 **GitHub:** [Himanshu1734](https://github.com/Himanshu1734/incubyte-travel-booking)
 
-An independent full-stack Travel Booking System built for the **Incubyte Software Craftsperson Apprenticeship Assessment**, emphasizing clean layered architecture, genuine Test-Driven Development (Red-Green-Refactor), atomic SQLite transactions, and transparent AI usage documentation.
+An independent full-stack Travel Booking System (**TripVista**) built for the **Incubyte Software Craftsperson Apprenticeship Assessment**, emphasizing clean layered architecture, genuine Test-Driven Development (Red-Green-Refactor), atomic SQLite transactions, and transparent AI usage documentation.
 
 > **Requirement Status:** The official Incubyte Travel Booking assessment document has not yet been reviewed. Travel, booking, cancellation, and admin features are **provisional candidate-proposed requirements** documented in [REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md).
 

@@ -1,4 +1,4 @@
-# Incubyte Travel Booking System — Final Test & Quality Report
+# TripVista — Travel Booking System — Final Test & Quality Report
 
 **Candidate:** Himanshu Dave  
 **Date:** 2026-12-11  
@@ -17,8 +17,8 @@
 
 ## 2. Automated Test Counts
 - **Backend:** `15` test files, **`44/44` tests passed** (includes `auth.ratelimit.test.ts` added in Phase 11)
-- **Frontend:** `12` test files, **`35/35` tests passed**
-- **Total:** **`79/79` tests passed** across `27` test files
+- **Frontend:** `13` test files, **`37/37` tests passed** (includes `HomePage.test.tsx` added in Phase 12B)
+- **Total:** **`81/81` tests passed** across `28` test files
 
 ---
 
