@@ -20,6 +20,14 @@ export const MIGRATIONS: readonly Migration[] = [
       );
     `,
   },
+  {
+    id: '002',
+    name: '002_add_user_role',
+    up: `
+      ALTER TABLE users
+      ADD COLUMN role TEXT NOT NULL DEFAULT 'USER' CHECK (role IN ('USER', 'ADMIN'));
+    `,
+  },
 ];
 
 export function runMigrations(db: DatabaseSync): void {

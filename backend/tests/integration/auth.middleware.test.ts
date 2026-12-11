@@ -46,6 +46,7 @@ describe('JWT Authentication Middleware (GET /api/auth/me)', () => {
       id: userId,
       name: 'Himanshu Dave',
       email: 'himanshu@example.com',
+      role: 'USER',
       createdAt: expect.any(String),
     });
     expect(response.body.user.passwordHash).toBeUndefined();

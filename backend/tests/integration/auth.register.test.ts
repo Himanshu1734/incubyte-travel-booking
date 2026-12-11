@@ -31,6 +31,7 @@ describe('POST /api/auth/register', () => {
       id: expect.any(String),
       name: 'Himanshu Dave',
       email: 'himanshu.dave@example.com',
+      role: 'USER',
       createdAt: expect.any(String),
     });
     expect(response.body.user.password).toBeUndefined();

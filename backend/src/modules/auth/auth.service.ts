@@ -46,6 +46,7 @@ export class AuthService {
       name: input.name,
       email: input.email,
       passwordHash,
+      role: 'USER',
       createdAt: new Date().toISOString(),
     });
 
@@ -75,7 +76,7 @@ export class AuthService {
       subject: user.id,
     };
 
-    const token = jwt.sign({ email: user.email }, this.jwtSecret, signOptions);
+    const token = jwt.sign({ email: user.email, role: user.role }, this.jwtSecret, signOptions);
 
     return {
       token,

@@ -12,7 +12,7 @@ describe('User Schema & Reproducible Migrations', () => {
       const columns = db.prepare('PRAGMA table_info(users);').all() as Array<{ name: string }>;
       const columnNames = columns.map((c) => c.name);
 
-      expect(columnNames).toEqual(['id', 'name', 'email', 'password_hash', 'created_at']);
+      expect(columnNames).toEqual(['id', 'name', 'email', 'password_hash', 'created_at', 'role']);
 
       const applied = db
         .prepare('SELECT id, name FROM schema_migrations ORDER BY id ASC')

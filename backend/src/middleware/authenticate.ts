@@ -1,10 +1,12 @@
 import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
+import type { UserRole } from '../modules/auth/user.repository.js';
 import { AppError } from './errorHandler.js';
 
 export interface AuthenticatedUser {
   id: string;
   email: string;
+  role: UserRole;
 }
 
 export interface AuthenticatedRequest extends Request {
@@ -38,7 +40,8 @@ export function createAuthenticateMiddleware(jwtSecret: string | undefined) {
       if (
         typeof decoded === 'string' ||
         typeof decoded.sub !== 'string' ||
-        typeof decoded.email !== 'string'
+        typeof decoded.email !== 'string' ||
+        (decoded.role !== 'USER' && decoded.role !== 'ADMIN')
       ) {
         next(new AppError(401, 'UNAUTHORIZED', 'Invalid authentication token.'));
         return;
@@ -47,6 +50,7 @@ export function createAuthenticateMiddleware(jwtSecret: string | undefined) {
       req.user = {
         id: decoded.sub,
         email: decoded.email,
+        role: decoded.role,
       };
       next();
     } catch {
