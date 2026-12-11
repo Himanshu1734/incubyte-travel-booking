@@ -74,14 +74,23 @@ describe('POST /api/auth/register', () => {
   it('rejects short/invalid password with 400', async () => {
     const app = createApp({ db, jwtSecret });
 
-    const response = await request(app).post('/api/auth/register').send({
+    const short = await request(app).post('/api/auth/register').send({
       name: 'Himanshu Dave',
       email: 'himanshu@example.com',
       password: 'short',
     });
 
-    expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(short.status).toBe(400);
+    expect(short.body.error.code).toBe('VALIDATION_ERROR');
+
+    const tooLong = await request(app).post('/api/auth/register').send({
+      name: 'Himanshu Dave',
+      email: 'himanshu@example.com',
+      password: 'a'.repeat(73),
+    });
+
+    expect(tooLong.status).toBe(400);
+    expect(tooLong.body.error.code).toBe('VALIDATION_ERROR');
   });
 
   it('rejects duplicate email registration (case-insensitive) with 409', async () => {
