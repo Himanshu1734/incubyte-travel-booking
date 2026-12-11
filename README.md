@@ -11,15 +11,16 @@ An independent full-stack implementation of the **Incubyte Software Craftsperson
 
 ## Current Implementation Status
 
-**Phase 4 Complete — Reusable Authentication Module & Database Foundation:**
-- Express + TypeScript (`strict`) server with layered architecture (`routes -> controllers -> services -> repositories -> SQLite`)
-- Reproducible SQLite schema migrations (`schema_migrations` + `001_create_users_table` with DB-level `UNIQUE` email constraint and `PRAGMA foreign_keys = ON`)
-- Provisional reusable authentication endpoints (TDD):
-  - `POST /api/auth/register` — validates input with Zod, normalizes emails, hashes passwords with `bcryptjs`, rejects duplicate emails (`409`), excludes `passwordHash` from responses
-  - `POST /api/auth/login` — verifies credentials, returns `HS256` JWT with explicit expiration, uses generic `401 INVALID_CREDENTIALS` responses to prevent account enumeration
-  - `GET /api/auth/me` — protected by reusable JWT Bearer authentication middleware (`algorithms: ['HS256']`)
-- Frontend React + TypeScript + Vite + Tailwind CSS v4 minimal responsive application shell
-- GitHub Actions CI workflow verifying typechecking, tests, and builds for both `backend/` and `frontend/`
+**Phase 5 Complete — Frontend Authentication, API Integration & Responsive UX:**
+- **Backend:** Express + TypeScript (`strict`), reproducible SQLite migrations (`node:sqlite`), `POST /api/auth/register`, `POST /api/auth/login`, and `GET /api/auth/me` protected by `HS256` JWT middleware
+- **Frontend:** React 19 + TypeScript + Vite + Tailwind CSS v4 with React Router:
+  - `/` — Landing page (`HomePage`)
+  - `/register` — Accessible registration form with client/server validation, password visibility toggle, loading state, and redirect to `/login`
+  - `/login` — Accessible login form with validation, loading state, invalid-credentials & network error alerts, and redirect to `/dashboard`
+  - `/dashboard` — Protected user dashboard (`ProtectedRoute`) verifying active JWT session via `GET /api/auth/me`
+  - `*` — 404 Not Found page (`NotFoundPage`)
+- **API Integration:** Centralized typed `authApi` client using configurable `VITE_API_BASE_URL` (default `/api` proxied to `http://localhost:4000` in Vite dev)
+- **Session & Token Strategy:** Access tokens are stored **in memory** inside `AuthContext` (never in `localStorage`/`sessionStorage`, and passwords are never stored). Trade-off: refreshing the browser tab clears the in-memory session and requires signing in again.
 - **Pending:** Travel Booking domain tables, API endpoints, business rules, and booking UI pages are **awaiting official verification** against the original Incubyte Travel Booking assessment requirements.
 
 ---
@@ -30,58 +31,9 @@ An independent full-stack implementation of the **Incubyte Software Craftsperson
 
 - **Backend:** Node.js 24, TypeScript, Express.js, RESTful API, Zod, `bcryptjs`, `jsonwebtoken`
 - **Database:** SQLite (persistent file storage via Node.js 24 `node:sqlite`)
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4
+- **Frontend:** React 19, TypeScript, React Router, Vite, Tailwind CSS v4
 - **Testing:** Vitest, Supertest, React Testing Library
 - **CI / Version Control:** Git, GitHub, GitHub Actions
-
----
-
-## Project Structure
-
-```text
-Incubyte-Travel-Booking/
-├── .github/
-│   └── workflows/
-│       └── ci.yml                 # Automated CI for backend & frontend on Node 24
-├── backend/
-│   ├── src/
-│   │   ├── config/env.ts          # Environment configuration loader
-│   │   ├── db/
-│   │   │   ├── database.ts        # Persistent SQLite connection & initialization
-│   │   │   └── migrations.ts      # Reproducible SQLite schema migrations
-│   │   ├── middleware/
-│   │   │   ├── authenticate.ts    # Reusable HS256 JWT authentication middleware
-│   │   │   └── errorHandler.ts    # Centralized error & 404 handlers
-│   │   ├── modules/auth/
-│   │   │   ├── auth.controller.ts # HTTP request/response handlers
-│   │   │   ├── auth.routes.ts     # Auth Express router
-│   │   │   ├── auth.service.ts    # Registration, login, JWT signing, profile lookup
-│   │   │   ├── auth.validation.ts # Zod schemas & input normalization
-│   │   │   └── user.repository.ts # Parameterized SQLite user queries
-│   │   ├── routes/                # Health check route
-│   │   ├── app.ts                 # Express app factory (testable without listening)
-│   │   └── server.ts              # HTTP server entry point & graceful shutdown
-│   ├── tests/
-│   │   ├── integration/           # Supertest API tests (health, register, login, auth middleware)
-│   │   └── unit/                  # SQLite persistence & migration unit tests
-│   ├── .env.example
-│   ├── package.json
-│   └── tsconfig.json
-├── frontend/
-│   ├── src/
-│   │   ├── App.tsx                # Minimal responsive application shell
-│   │   ├── index.css              # Tailwind CSS v4 entry
-│   │   ├── main.tsx
-│   │   └── setupTests.ts
-│   ├── tests/                     # React Testing Library component tests
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.ts
-├── docs/                          # Documentation assets (screenshots added in later phases)
-├── prompts/                       # Original AI conversation histories (added/preserved per phase)
-├── .gitignore
-└── README.md
-```
 
 ---
 
@@ -93,60 +45,47 @@ Incubyte-Travel-Booking/
 
 ### 1. Installation
 
-Install dependencies for both `backend/` and `frontend/`:
-
 ```bash
-cd backend
-npm ci
-
-cd ../frontend
-npm ci
+cd backend && npm ci
+cd ../frontend && npm ci
 ```
 
-### 2. Environment Configuration & Backend Startup
+### 2. Environment Configuration & Startup
 
-Copy `.env.example` to `.env` inside `backend/` and set a strong `JWT_SECRET` (never commit `.env`):
-
+**Backend (`backend/.env`):**
 ```bash
 cd backend
 cp .env.example .env
-# Edit .env and set JWT_SECRET to a strong random secret
+# Set JWT_SECRET in .env to a strong random secret
 npm run dev
 ```
-
 - Backend URL: `http://localhost:4000`
-- Health Check: `GET http://localhost:4000/api/health`
-- Auth Endpoints: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
 
-### 3. Frontend Startup
-
+**Frontend (`frontend/.env` optional, defaults to `/api` Vite proxy):**
 ```bash
 cd frontend
 npm run dev
 ```
-
 - Frontend URL: `http://localhost:5173`
 
 ---
 
 ## Testing, Typechecking & Builds
 
-### Backend
-
+### Backend (`22` tests)
 ```bash
 cd backend
-npm test        # Run Vitest unit & integration tests (22 tests)
+npm test
 npm run typecheck
-npm run build   # Compile TypeScript to dist/
+npm run build
 ```
 
-### Frontend
-
+### Frontend (`16` tests)
 ```bash
 cd frontend
-npm test        # Run Vitest + React Testing Library tests (2 tests)
+npm test
 npm run typecheck
-npm run build   # Typecheck & build production bundle to dist/
+npm run build
 ```
 
 ---
@@ -154,10 +93,10 @@ npm run build   # Typecheck & build production bundle to dist/
 ## My AI Usage
 
 - **Tools Used:** Antigravity (coding agent)
-- **How AI Assisted (Phases 3–4):**
+- **How AI Assisted (Phases 3–5):**
   - Scaffolded the full-stack TypeScript/Express/React/SQLite repository and GitHub Actions CI pipeline.
-  - Implemented database migrations, user registration, login, and JWT middleware using strict Red-Green-Refactor cycles with separate test and implementation commits.
-  - Applied security practices including `bcryptjs` password hashing, parameterized SQLite queries, normalized emails, generic `401` login responses, and strict `HS256` JWT validation.
+  - Implemented database migrations, auth APIs, JWT middleware, typed frontend API client, `AuthContext`, reusable accessible UI components, and auth pages using strict Red-Green-Refactor cycles.
+  - Verified full-stack integration through the Vite `/api` proxy and GitHub Actions CI.
 - **Verification & Ownership:**
   - Every file, test run, typecheck, production build, and Git commit was verified locally and in GitHub Actions CI.
   - Original unedited AI conversation histories will be preserved in the `prompts/` directory as sessions are finalized.
