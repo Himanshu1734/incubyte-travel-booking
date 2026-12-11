@@ -8,6 +8,8 @@ export interface AppConfig {
   nodeEnv: string;
   databasePath: string;
   corsOrigin: string;
+  jwtSecret: string | undefined;
+  jwtExpiresIn: string;
 }
 
 export function getConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -19,5 +21,7 @@ export function getConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     nodeEnv: env.NODE_ENV ?? 'development',
     databasePath: env.DATABASE_PATH ?? path.resolve(process.cwd(), 'data', 'travel-booking.sqlite'),
     corsOrigin: env.CORS_ORIGIN ?? 'http://localhost:5173',
+    jwtSecret: env.JWT_SECRET?.trim() || undefined,
+    jwtExpiresIn: env.JWT_EXPIRES_IN?.trim() || '1h',
   };
 }
