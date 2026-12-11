@@ -1,0 +1,55 @@
+import type { DatabaseSync } from 'node:sqlite';
+
+export interface Migration {
+  id: string;
+  name: string;
+  up: string;
+}
+
+export const MIGRATIONS: readonly Migration[] = [
+  {
+    id: '001',
+    name: '001_create_users_table',
+    up: `
+      CREATE TABLE IF NOT EXISTS users (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+    `,
+  },
+];
+
+export function runMigrations(db: DatabaseSync): void {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS schema_migrations (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      applied_at TEXT NOT NULL
+    );
+  `);
+
+  const findMigration = db.prepare('SELECT id FROM schema_migrations WHERE id = ?');
+  const recordMigration = db.prepare(
+    'INSERT INTO schema_migrations (id, name, applied_at) VALUES (?, ?, ?)',
+  );
+
+  for (const migration of MIGRATIONS) {
+    const existing = findMigration.get(migration.id) as { id: string } | undefined;
+    if (existing) {
+      continue;
+    }
+
+    db.exec('BEGIN;');
+    try {
+      db.exec(migration.up);
+      recordMigration.run(migration.id, migration.name, new Date().toISOString());
+      db.exec('COMMIT;');
+    } catch (error) {
+      db.exec('ROLLBACK;');
+      throw error;
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { runMigrations } from './migrations.js';
 
 export function createDatabaseConnection(databasePath: string): DatabaseSync {
   const isInMemory = databasePath === ':memory:';
@@ -28,4 +29,6 @@ export function initializeDatabase(db: DatabaseSync): void {
       updated_at TEXT NOT NULL
     );
   `);
+
+  runMigrations(db);
 }
