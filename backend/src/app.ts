@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
 import type { DatabaseSync } from 'node:sqlite';
+import { createAuthenticateMiddleware } from './middleware/authenticate.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { AuthController } from './modules/auth/auth.controller.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
@@ -35,7 +36,8 @@ export function createApp(options: CreateAppOptions = {}): Express {
       jwtExpiresIn: options.jwtExpiresIn,
     });
     const authController = new AuthController(authService);
-    app.use('/api/auth', createAuthRouter(authController));
+    const authenticate = createAuthenticateMiddleware(options.jwtSecret);
+    app.use('/api/auth', createAuthRouter(authController, authenticate));
   }
 
   app.use(notFoundHandler);

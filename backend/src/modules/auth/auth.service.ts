@@ -82,4 +82,12 @@ export class AuthService {
       user: toPublicUser(user),
     };
   }
+
+  public getProfile(userId: string): PublicUser {
+    const user = this.userRepository.findById(userId);
+    if (!user) {
+      throw new AppError(401, 'UNAUTHORIZED', 'Authenticated user not found.');
+    }
+    return toPublicUser(user);
+  }
 }

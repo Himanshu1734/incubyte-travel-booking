@@ -1,11 +1,15 @@
-import { Router } from 'express';
+import { type RequestHandler, Router } from 'express';
 import type { AuthController } from './auth.controller.js';
 
-export function createAuthRouter(controller: AuthController): Router {
+export function createAuthRouter(
+  controller: AuthController,
+  authenticate: RequestHandler,
+): Router {
   const router = Router();
 
   router.post('/register', controller.register);
   router.post('/login', controller.login);
+  router.get('/me', authenticate, controller.me);
 
   return router;
 }
