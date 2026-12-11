@@ -1,10 +1,18 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
+import type { DatabaseSync } from 'node:sqlite';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { AuthController } from './modules/auth/auth.controller.js';
+import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { AuthService } from './modules/auth/auth.service.js';
+import { UserRepository } from './modules/auth/user.repository.js';
 import { createHealthRouter } from './routes/health.routes.js';
 
 export interface CreateAppOptions {
   corsOrigin?: string;
+  db?: DatabaseSync;
+  jwtSecret?: string;
+  jwtExpiresIn?: string;
 }
 
 export function createApp(options: CreateAppOptions = {}): Express {
@@ -18,6 +26,13 @@ export function createApp(options: CreateAppOptions = {}): Express {
   app.use(express.json());
 
   app.use('/api', createHealthRouter());
+
+  if (options.db) {
+    const userRepository = new UserRepository(options.db);
+    const authService = new AuthService({ userRepository });
+    const authController = new AuthController(authService);
+    app.use('/api/auth', createAuthRouter(authController));
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);
