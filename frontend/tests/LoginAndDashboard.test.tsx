@@ -148,6 +148,6 @@ describe('LoginPage & Protected Dashboard', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: /Sign In/i, level: 1 })).toBeInTheDocument();
     });
-    expect(screen.getByRole('alert')).toHaveTextContent(/Your session has expired/i);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Your session has expired/i);
   });
 });
