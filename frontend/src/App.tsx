@@ -1,7 +1,11 @@
 import { Route, Routes } from 'react-router-dom';
+import { AdminRoute } from './components/AdminRoute.tsx';
 import { Footer } from './components/Footer.tsx';
 import { Navbar } from './components/Navbar.tsx';
 import { ProtectedRoute } from './components/ProtectedRoute.tsx';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage.tsx';
+import { AdminTravelFormPage } from './pages/admin/AdminTravelFormPage.tsx';
+import { AdminTravelsPage } from './pages/admin/AdminTravelsPage.tsx';
 import { DashboardPage } from './pages/DashboardPage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
@@ -50,6 +54,38 @@ export function App() {
               <ProtectedRoute>
                 <DashboardPage />
               </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <AdminDashboardPage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/travels"
+            element={
+              <AdminRoute>
+                <AdminTravelsPage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/travels/new"
+            element={
+              <AdminRoute>
+                <AdminTravelFormPage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/travels/:id/edit"
+            element={
+              <AdminRoute>
+                <AdminTravelFormPage />
+              </AdminRoute>
             }
           />
           <Route path="*" element={<NotFoundPage />} />
