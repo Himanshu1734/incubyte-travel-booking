@@ -27,9 +27,11 @@ describe('RegisterPage', () => {
     expect(screen.getByLabelText(/Full name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Email address/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Password$/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Confirm password/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Confirm password$/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Create account/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Sign in/i })).toHaveAttribute('href', '/login');
+    const signInLinks = screen.getAllByRole('link', { name: /Sign in/i });
+    expect(signInLinks.length).toBeGreaterThanOrEqual(1);
+    expect(signInLinks[0]).toHaveAttribute('href', '/login');
   });
 
   it('validates required fields and password confirmation mismatch before calling API', async () => {
@@ -44,7 +46,7 @@ describe('RegisterPage', () => {
     await user.type(screen.getByLabelText(/Full name/i), 'Himanshu Dave');
     await user.type(screen.getByLabelText(/Email address/i), 'himanshu@example.com');
     await user.type(screen.getByLabelText(/^Password$/i), 'StrongPassword123');
-    await user.type(screen.getByLabelText(/Confirm password/i), 'DifferentPassword123');
+    await user.type(screen.getByLabelText(/^Confirm password$/i), 'DifferentPassword123');
     await user.click(screen.getByRole('button', { name: /Create account/i }));
 
     expect(screen.getByText(/Passwords do not match/i)).toBeInTheDocument();
@@ -66,7 +68,7 @@ describe('RegisterPage', () => {
     await user.type(screen.getByLabelText(/Full name/i), 'Himanshu Dave');
     await user.type(screen.getByLabelText(/Email address/i), 'himanshu@example.com');
     await user.type(screen.getByLabelText(/^Password$/i), 'StrongPassword123');
-    await user.type(screen.getByLabelText(/Confirm password/i), 'StrongPassword123');
+    await user.type(screen.getByLabelText(/^Confirm password$/i), 'StrongPassword123');
 
     const submitButton = screen.getByRole('button', { name: /Create account/i });
     await user.click(submitButton);
@@ -99,7 +101,7 @@ describe('RegisterPage', () => {
     await user.type(screen.getByLabelText(/Full name/i), 'Himanshu Dave');
     await user.type(screen.getByLabelText(/Email address/i), 'himanshu@example.com');
     await user.type(screen.getByLabelText(/^Password$/i), 'StrongPassword123');
-    await user.type(screen.getByLabelText(/Confirm password/i), 'StrongPassword123');
+    await user.type(screen.getByLabelText(/^Confirm password$/i), 'StrongPassword123');
     await user.click(screen.getByRole('button', { name: /Create account/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
