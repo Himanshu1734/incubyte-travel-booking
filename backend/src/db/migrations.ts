@@ -51,6 +51,26 @@ export const MIGRATIONS: readonly Migration[] = [
       );
     `,
   },
+  {
+    id: '004',
+    name: '004_create_bookings_table',
+    up: `
+      CREATE TABLE IF NOT EXISTS bookings (
+        id TEXT PRIMARY KEY,
+        booking_reference TEXT NOT NULL UNIQUE,
+        user_id TEXT NOT NULL REFERENCES users(id),
+        travel_id TEXT NOT NULL REFERENCES travels(id),
+        seats INTEGER NOT NULL CHECK (seats > 0),
+        unit_price_paise INTEGER NOT NULL CHECK (unit_price_paise > 0),
+        total_price_paise INTEGER NOT NULL CHECK (total_price_paise > 0),
+        status TEXT NOT NULL CHECK (status IN ('CONFIRMED', 'CANCELLED')),
+        booked_at TEXT NOT NULL,
+        cancelled_at TEXT
+      );
+      CREATE INDEX IF NOT EXISTS idx_bookings_user_id ON bookings(user_id);
+      CREATE INDEX IF NOT EXISTS idx_bookings_travel_id ON bookings(travel_id);
+    `,
+  },
 ];
 
 export function runMigrations(db: DatabaseSync): void {
