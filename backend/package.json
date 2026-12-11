@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.test.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "admin:provision": "tsx src/scripts/provisionAdmin.ts"
+    "admin:provision": "tsx src/scripts/provisionAdmin.ts",
+    "seed:travels": "tsx src/scripts/seedTravels.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
