@@ -54,7 +54,9 @@ describe('RegisterPage', () => {
   });
 
   it('submits valid registration, disables button while loading, and redirects to /login', async () => {
-    let resolveRequest!: (value: { user: { id: string; name: string; email: string; createdAt: string } }) => void;
+    let resolveRequest!: (value: {
+      user: { id: string; name: string; email: string; role: 'USER'; createdAt: string };
+    }) => void;
     vi.spyOn(authApi, 'registerUser').mockImplementation(
       () =>
         new Promise((resolve) => {
@@ -81,6 +83,7 @@ describe('RegisterPage', () => {
         id: 'u-1',
         name: 'Himanshu Dave',
         email: 'himanshu@example.com',
+        role: 'USER',
         createdAt: '2026-12-11T00:00:00.000Z',
       },
     });

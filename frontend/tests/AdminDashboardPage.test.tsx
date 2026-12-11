@@ -89,7 +89,7 @@ describe('AdminDashboardPage', () => {
     );
 
     expect(await screen.findByRole('heading', { name: /Admin Overview/i })).toBeInTheDocument();
-    expect(screen.getByText(/Upcoming Travel Services/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Upcoming Travel Services/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByTestId('stat-total')).toHaveTextContent('3');
     expect(screen.getByTestId('stat-seats')).toHaveTextContent('75');
     expect(screen.getByTestId('stat-soldout')).toHaveTextContent('1');

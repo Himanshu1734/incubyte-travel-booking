@@ -46,7 +46,7 @@ describe('LoginPage & Protected Dashboard', () => {
   it('logs in, disables submit while loading, accesses Dashboard, and logs out', async () => {
     let resolveLogin!: (value: {
       token: string;
-      user: { id: string; name: string; email: string; createdAt: string };
+      user: { id: string; name: string; email: string; role: 'USER'; createdAt: string };
     }) => void;
 
     vi.spyOn(authApi, 'loginUser').mockImplementation(
@@ -60,6 +60,7 @@ describe('LoginPage & Protected Dashboard', () => {
         id: 'u-1',
         name: 'Himanshu Dave',
         email: 'himanshu@example.com',
+        role: 'USER',
         createdAt: '2026-12-11T00:00:00.000Z',
       },
     });
@@ -82,6 +83,7 @@ describe('LoginPage & Protected Dashboard', () => {
         id: 'u-1',
         name: 'Himanshu Dave',
         email: 'himanshu@example.com',
+        role: 'USER',
         createdAt: '2026-12-11T00:00:00.000Z',
       },
     });
@@ -130,6 +132,7 @@ describe('LoginPage & Protected Dashboard', () => {
         id: 'u-1',
         name: 'Himanshu Dave',
         email: 'himanshu@example.com',
+        role: 'USER',
         createdAt: '2026-12-11T00:00:00.000Z',
       },
     });
