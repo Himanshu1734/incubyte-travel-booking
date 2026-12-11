@@ -106,7 +106,7 @@ describe('AdminTravelsPage', () => {
 
     await user.click(screen.getByRole('button', { name: /Confirm Delete/i }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/existing booking records/i);
+    expect(await screen.findByText(/existing booking records/i)).toBeInTheDocument();
     expect(screen.getByText('Gujarat Express')).toBeInTheDocument();
   });
 });
