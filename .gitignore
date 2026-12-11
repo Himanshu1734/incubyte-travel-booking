@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# SQLite databases and journal/WAL/SHM files
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+backend/data/
+
+# Build outputs
+dist/
+build/
+
+# Test coverage & caches
+coverage/
+.vitest/
+*.tsbuildinfo
+
+# Logs & temporary files
+logs/
+*.log
+npm-debug.log*
+tmp/
+*.tmp
+*.temp
+
+# OS & IDE local settings
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
