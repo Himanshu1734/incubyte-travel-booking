@@ -7,6 +7,10 @@ import { AuthController } from './modules/auth/auth.controller.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
 import { UserRepository } from './modules/auth/user.repository.js';
+import { BookingController } from './modules/bookings/booking.controller.js';
+import { BookingRepository } from './modules/bookings/booking.repository.js';
+import { createBookingRouter } from './modules/bookings/booking.routes.js';
+import { BookingService } from './modules/bookings/booking.service.js';
 import { TravelController } from './modules/travels/travel.controller.js';
 import { TravelRepository } from './modules/travels/travel.repository.js';
 import { createTravelRouter } from './modules/travels/travel.routes.js';
@@ -45,9 +49,18 @@ export function createApp(options: CreateAppOptions = {}): Express {
     app.use('/api/auth', createAuthRouter(authController, authenticate));
 
     const travelRepository = new TravelRepository(options.db);
+    const bookingRepository = new BookingRepository(options.db);
+    const bookingService = new BookingService({
+      bookingRepository,
+      travelRepository,
+      now: options.now,
+    });
+    const bookingController = new BookingController(bookingService);
+
     const travelService = new TravelService({ travelRepository, now: options.now });
     const travelController = new TravelController(travelService);
-    app.use('/api/travels', createTravelRouter(travelController, authenticate));
+    app.use('/api/travels', createTravelRouter(travelController, authenticate, bookingController));
+    app.use('/api/bookings', createBookingRouter(bookingController, authenticate));
   }
 
   app.use(notFoundHandler);

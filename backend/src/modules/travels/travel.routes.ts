@@ -1,10 +1,12 @@
 import { type RequestHandler, Router } from 'express';
 import { authorizeRole } from '../../middleware/authorize.js';
+import type { BookingController } from '../bookings/booking.controller.js';
 import type { TravelController } from './travel.controller.js';
 
 export function createTravelRouter(
   controller: TravelController,
   authenticate: RequestHandler,
+  bookingController?: BookingController,
 ): Router {
   const router = Router();
 
@@ -14,6 +16,10 @@ export function createTravelRouter(
   router.get('/search', controller.search);
   router.get('/', controller.list);
   router.get('/:id', controller.getById);
+
+  if (bookingController) {
+    router.post('/:id/book', bookingController.bookTravel);
+  }
 
   router.post('/', authorizeRole('ADMIN'), controller.create);
   router.put('/:id', authorizeRole('ADMIN'), controller.update);
