@@ -58,7 +58,8 @@ export function AdminTravelsPage() {
 
   useEffect(() => {
     void loadTravels();
-  }, [loadTravels]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
 
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

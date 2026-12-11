@@ -109,4 +109,23 @@ describe('AdminTravelsPage', () => {
     expect(await screen.findByText(/existing booking records/i)).toBeInTheDocument();
     expect(screen.getByText('Gujarat Express')).toBeInTheDocument();
   });
+
+  it('deletes an eligible travel service and removes it from the list', async () => {
+    vi.spyOn(travelApi, 'searchTravels').mockResolvedValue([sampleTravel]);
+    const deleteSpy = vi.spyOn(travelApi, 'deleteTravel').mockResolvedValue(undefined);
+
+    const user = userEvent.setup();
+    renderPage();
+
+    expect(await screen.findByText('Gujarat Express')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /^Delete$/i }));
+    await user.click(screen.getByRole('button', { name: /Confirm Delete/i }));
+
+    await waitFor(() => {
+      expect(deleteSpy).toHaveBeenCalledWith('admin-token', 't-1');
+    });
+    expect(await screen.findByText(/Deleted Gujarat Express/i)).toBeInTheDocument();
+    expect(screen.queryByText('Gujarat Express')).not.toBeInTheDocument();
+  });
 });
