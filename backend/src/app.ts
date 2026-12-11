@@ -7,6 +7,10 @@ import { AuthController } from './modules/auth/auth.controller.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
 import { UserRepository } from './modules/auth/user.repository.js';
+import { TravelController } from './modules/travels/travel.controller.js';
+import { TravelRepository } from './modules/travels/travel.repository.js';
+import { createTravelRouter } from './modules/travels/travel.routes.js';
+import { TravelService } from './modules/travels/travel.service.js';
 import { createHealthRouter } from './routes/health.routes.js';
 
 export interface CreateAppOptions {
@@ -14,6 +18,7 @@ export interface CreateAppOptions {
   db?: DatabaseSync;
   jwtSecret?: string;
   jwtExpiresIn?: string;
+  now?: () => Date;
 }
 
 export function createApp(options: CreateAppOptions = {}): Express {
@@ -38,6 +43,11 @@ export function createApp(options: CreateAppOptions = {}): Express {
     const authController = new AuthController(authService);
     const authenticate = createAuthenticateMiddleware(options.jwtSecret);
     app.use('/api/auth', createAuthRouter(authController, authenticate));
+
+    const travelRepository = new TravelRepository(options.db);
+    const travelService = new TravelService({ travelRepository, now: options.now });
+    const travelController = new TravelController(travelService);
+    app.use('/api/travels', createTravelRouter(travelController, authenticate));
   }
 
   app.use(notFoundHandler);
