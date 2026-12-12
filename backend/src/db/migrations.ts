@@ -71,6 +71,25 @@ export const MIGRATIONS: readonly Migration[] = [
       CREATE INDEX IF NOT EXISTS idx_bookings_travel_id ON bookings(travel_id);
     `,
   },
+  {
+    id: '005',
+    name: '005_create_booking_seats_table',
+    up: `
+      CREATE TABLE IF NOT EXISTS booking_seats (
+        id TEXT PRIMARY KEY,
+        booking_id TEXT NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+        travel_id TEXT NOT NULL REFERENCES travels(id) ON DELETE CASCADE,
+        seat_number TEXT NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('BOOKED', 'CANCELLED')) DEFAULT 'BOOKED',
+        created_at TEXT NOT NULL
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_booking_seats_active
+        ON booking_seats(travel_id, seat_number)
+        WHERE status = 'BOOKED';
+      CREATE INDEX IF NOT EXISTS idx_booking_seats_booking_id
+        ON booking_seats(booking_id);
+    `,
+  },
 ];
 
 export function runMigrations(db: DatabaseSync): void {

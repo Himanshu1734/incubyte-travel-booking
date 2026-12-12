@@ -2,7 +2,7 @@ import type { NextFunction, Response } from 'express';
 import type { AuthenticatedRequest } from '../../middleware/authenticate.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import type { BookingService } from './booking.service.js';
-import { parseSeatQuantityInput } from './booking.validation.js';
+import { parseBookingInput } from './booking.validation.js';
 
 export class BookingController {
   private readonly bookingService: BookingService;
@@ -16,9 +16,30 @@ export class BookingController {
       if (!req.user) {
         throw new AppError(401, 'UNAUTHORIZED', 'Authentication is required.');
       }
-      const seats = parseSeatQuantityInput(req.body);
-      const booking = this.bookingService.createBooking(req.user.id, String(req.params.id), seats);
+      const { seats, seatNumbers } = parseBookingInput(req.body);
+      const booking = this.bookingService.createBooking(
+        req.user.id,
+        String(req.params.id),
+        seats,
+        seatNumbers,
+      );
       res.status(201).json({ booking });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public getTravelSeats = (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ): void => {
+    try {
+      if (!req.user) {
+        throw new AppError(401, 'UNAUTHORIZED', 'Authentication is required.');
+      }
+      const availability = this.bookingService.getTravelSeatAvailability(String(req.params.id));
+      res.status(200).json(availability);
     } catch (error) {
       next(error);
     }

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { bookTravel } from '../api/bookingApi.ts';
+import { bookTravel, getTravelSeats } from '../api/bookingApi.ts';
 import { ApiError } from '../api/http.ts';
 import { getTravelById } from '../api/travelApi.ts';
 import { Alert } from '../components/Alert.tsx';
 import { Button } from '../components/Button.tsx';
 import { LoadingSpinner } from '../components/LoadingSpinner.tsx';
+import { SeatMap } from '../components/SeatMap.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import type { BookingItem, TravelServiceItem } from '../types/travel.ts';
 import { formatDateTimeIst, formatDuration, formatInrFromPaise } from '../utils/formatters.ts';
@@ -19,6 +20,8 @@ export function TravelDetailPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [seats, setSeats] = useState(1);
+  const [bookedSeats, setBookedSeats] = useState<string[]>([]);
+  const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [confirmedBooking, setConfirmedBooking] = useState<BookingItem | null>(null);
@@ -50,18 +53,47 @@ export function TravelDetailPage() {
         }
       });
 
+    void getTravelSeats(token, id)
+      .then((seatInfo) => {
+        if (!cancelled && seatInfo?.bookedSeats) {
+          setBookedSeats(seatInfo.bookedSeats);
+        }
+      })
+      .catch(() => {
+        // Gracefully fall back if seat map endpoint is unavailable
+      });
+
     return () => {
       cancelled = true;
     };
   }, [token, id, refreshSession]);
+
+  function handleToggleSeat(seatNumber: string) {
+    setSelectedSeats((prev) => {
+      const next = prev.includes(seatNumber)
+        ? prev.filter((s) => s !== seatNumber)
+        : [...prev, seatNumber];
+      if (next.length > 0) {
+        setSeats(next.length);
+      }
+      return next;
+    });
+  }
 
   async function handleBook() {
     if (!token || !travel || submitting) return;
     setSubmitting(true);
     setBookingError(null);
     try {
-      const booking = await bookTravel(token, travel.id, seats);
+      const booking = await bookTravel(
+        token,
+        travel.id,
+        seats,
+        selectedSeats.length > 0 ? selectedSeats : undefined,
+      );
       setConfirmedBooking(booking);
+      setBookedSeats((prev) => [...prev, ...(booking.seatNumbers ?? [])]);
+      setSelectedSeats([]);
       setTravel((prev) =>
         prev ? { ...prev, availableSeats: Math.max(0, prev.availableSeats - seats) } : prev,
       );
@@ -127,7 +159,14 @@ export function TravelDetailPage() {
             </div>
             <div>
               <dt className="text-xs text-slate-500">Seats Booked</dt>
-              <dd className="font-semibold text-slate-900">{confirmedBooking.seats}</dd>
+              <dd className="font-semibold text-slate-900">
+                {confirmedBooking.seats}
+                {confirmedBooking.seatNumbers && confirmedBooking.seatNumbers.length > 0 && (
+                  <span className="ml-2 font-mono text-xs text-teal-700">
+                    ({confirmedBooking.seatNumbers.join(', ')})
+                  </span>
+                )}
+              </dd>
             </div>
             <div>
               <dt className="text-xs text-slate-500">Confirmed Total</dt>
@@ -207,6 +246,20 @@ export function TravelDetailPage() {
             Available seats: <strong className="text-slate-900">{travel.availableSeats}</strong> of{' '}
             {travel.totalSeats}
           </p>
+
+          <div className="mt-6">
+            <h2 className="mb-3 text-sm font-bold text-slate-900">
+              Select Seats ({travel.category})
+            </h2>
+            <SeatMap
+              category={travel.category}
+              totalSeats={travel.totalSeats}
+              availableSeats={travel.availableSeats}
+              bookedSeats={bookedSeats}
+              selectedSeats={selectedSeats}
+              onToggleSeat={handleToggleSeat}
+            />
+          </div>
         </section>
 
         <aside className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">

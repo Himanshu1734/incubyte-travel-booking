@@ -18,6 +18,7 @@ export function createTravelRouter(
   router.get('/:id', controller.getById);
 
   if (bookingController) {
+    router.get('/:id/seats', bookingController.getTravelSeats);
     router.post('/:id/book', bookingController.bookTravel);
   }
 

@@ -21,13 +21,14 @@ interface BookingJoinRow {
   travel_arrival_time: string;
 }
 
-function mapJoinRow(row: BookingJoinRow): BookingWithTravel {
+function mapJoinRow(row: BookingJoinRow, seatNumbers: string[] = []): BookingWithTravel {
   return {
     id: row.id,
     bookingReference: row.booking_reference,
     userId: row.user_id,
     travelId: row.travel_id,
     seats: row.seats,
+    seatNumbers,
     unitPricePaise: row.unit_price_paise,
     totalPricePaise: row.total_price_paise,
     status: row.status,
@@ -63,6 +64,52 @@ export class BookingRepository {
       this.db.exec('ROLLBACK;');
       throw error;
     }
+  }
+
+  public getBookedSeatsForTravel(travelId: string): string[] {
+    const rows = this.db
+      .prepare(
+        `SELECT seat_number FROM booking_seats
+         WHERE travel_id = ? AND status = 'BOOKED'
+         ORDER BY seat_number ASC`,
+      )
+      .all(travelId) as Array<{ seat_number: string }>;
+    return rows.map((r) => r.seat_number);
+  }
+
+  public getSeatNumbersForBooking(bookingId: string): string[] {
+    const rows = this.db
+      .prepare(
+        `SELECT seat_number FROM booking_seats
+         WHERE booking_id = ?
+         ORDER BY seat_number ASC`,
+      )
+      .all(bookingId) as Array<{ seat_number: string }>;
+    return rows.map((r) => r.seat_number);
+  }
+
+  public insertBookingSeats(
+    bookingId: string,
+    travelId: string,
+    seatNumbers: string[],
+    createdAt: string,
+  ): void {
+    const stmt = this.db.prepare(
+      `INSERT INTO booking_seats (id, booking_id, travel_id, seat_number, status, created_at)
+       VALUES (?, ?, ?, ?, 'BOOKED', ?)`,
+    );
+    for (let i = 0; i < seatNumbers.length; i++) {
+      const seatNumber = seatNumbers[i];
+      if (seatNumber) {
+        stmt.run(`${bookingId}-seat-${i}`, bookingId, travelId, seatNumber, createdAt);
+      }
+    }
+  }
+
+  public cancelBookingSeats(bookingId: string): void {
+    this.db
+      .prepare(`UPDATE booking_seats SET status = 'CANCELLED' WHERE booking_id = ?`)
+      .run(bookingId);
   }
 
   public decrementSeatsIfAvailable(travelId: string, seats: number, updatedAt: string): boolean {
@@ -122,7 +169,7 @@ export class BookingRepository {
       )
       .all(userId) as unknown as BookingJoinRow[];
 
-    return rows.map(mapJoinRow);
+    return rows.map((row) => mapJoinRow(row, this.getSeatNumbersForBooking(row.id)));
   }
 
   public findById(id: string): BookingWithTravel | undefined {
@@ -140,7 +187,7 @@ export class BookingRepository {
       )
       .get(id) as BookingJoinRow | undefined;
 
-    return row ? mapJoinRow(row) : undefined;
+    return row ? mapJoinRow(row, this.getSeatNumbersForBooking(row.id)) : undefined;
   }
 
   public markCancelledIfConfirmed(id: string, cancelledAt: string): boolean {

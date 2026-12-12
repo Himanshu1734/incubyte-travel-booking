@@ -177,6 +177,11 @@ export function MyBookingsPage() {
                       {booking.seats} seat{booking.seats === 1 ? '' : 's'} ×{' '}
                       {formatInrFromPaise(booking.unitPricePaise)}
                     </p>
+                    {booking.seatNumbers && booking.seatNumbers.length > 0 && (
+                      <p className="mt-0.5 font-mono text-xs font-semibold text-teal-700">
+                        Seats: {booking.seatNumbers.join(', ')}
+                      </p>
+                    )}
                   </div>
                 </div>
 

@@ -27,16 +27,12 @@ describe('Interactive Seat Selection & Assignment API', () => {
       'INSERT INTO users (id, name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?)',
     ).run('admin-seats-1', 'Admin User', 'admin.seats@example.com', adminHash, 'ADMIN', now().toISOString());
 
-    const app = createApp(db, {
+    const app = createApp({
+      db,
       jwtSecret: TEST_JWT_SECRET,
       jwtExpiresIn: '1h',
-      clock: now,
+      now,
     });
-
-    const adminLogin = await request(app)
-      .post('/api/auth/login')
-      .send({ email: 'admin.seats@example.com', password: 'AdminPassword123' });
-    const adminToken = adminLogin.body.token as string;
 
     await request(app).post('/api/auth/register').send({
       name: 'User One',
@@ -58,27 +54,31 @@ describe('Interactive Seat Selection & Assignment API', () => {
       .send({ email: 'user2.seats@example.com', password: 'UserPassword123' });
     const user2Token = user2Login.body.token as string;
 
-    const travelRes = await request(app)
-      .post('/api/travels')
-      .set('Authorization', `Bearer ${adminToken}`)
-      .send({
-        travelCode: 'SEAT-BUS-001',
-        name: 'Seat Map Express',
-        category: 'Bus',
-        origin: 'Ahmedabad',
-        destination: 'Mumbai',
-        departureTime: '2026-12-20T10:00:00.000Z',
-        arrivalTime: '2026-12-20T18:00:00.000Z',
-        pricePaise: 95000,
-        totalSeats: 16,
-      });
+    const travelId = 'travel-seats-1';
+    db.prepare(
+      `INSERT INTO travels (id, travel_code, name, category, origin, destination, departure_time, arrival_time, price_paise, total_seats, available_seats, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      travelId,
+      'SEAT-BUS-001',
+      'Seat Map Express',
+      'Bus',
+      'Ahmedabad',
+      'Mumbai',
+      '2026-12-20T10:00:00.000Z',
+      '2026-12-20T18:00:00.000Z',
+      95000,
+      16,
+      16,
+      now().toISOString(),
+      now().toISOString(),
+    );
 
     return {
       app,
-      adminToken,
       user1Token,
       user2Token,
-      travelId: travelRes.body.id as string,
+      travelId,
     };
   }
 
@@ -102,8 +102,8 @@ describe('Interactive Seat Selection & Assignment API', () => {
       .set('Authorization', `Bearer ${user1Token}`)
       .send({ seats: 2, seatNumbers: ['1A', '1B'] });
     expect(bookRes.status).toBe(201);
-    expect(bookRes.body.seatNumbers).toEqual(['1A', '1B']);
-    expect(bookRes.body.totalPricePaise).toBe(190000);
+    expect(bookRes.body.booking.seatNumbers).toEqual(['1A', '1B']);
+    expect(bookRes.body.booking.totalPricePaise).toBe(190000);
 
     const afterBookSeats = await request(app)
       .get(`/api/travels/${travelId}/seats`)
@@ -120,10 +120,10 @@ describe('Interactive Seat Selection & Assignment API', () => {
 
     // Cancel booking restores seats and frees 1A and 1B
     const cancelRes = await request(app)
-      .post(`/api/bookings/${bookRes.body.id}/cancel`)
+      .post(`/api/bookings/${bookRes.body.booking.id}/cancel`)
       .set('Authorization', `Bearer ${user1Token}`);
     expect(cancelRes.status).toBe(200);
-    expect(cancelRes.body.status).toBe('CANCELLED');
+    expect(cancelRes.body.booking.status).toBe('CANCELLED');
 
     const afterCancelSeats = await request(app)
       .get(`/api/travels/${travelId}/seats`)
@@ -137,7 +137,7 @@ describe('Interactive Seat Selection & Assignment API', () => {
       .set('Authorization', `Bearer ${user2Token}`)
       .send({ seats: 1, seatNumbers: ['1A'] });
     expect(rebookRes.status).toBe(201);
-    expect(rebookRes.body.seatNumbers).toEqual(['1A']);
+    expect(rebookRes.body.booking.seatNumbers).toEqual(['1A']);
   });
 
   it('rejects mismatched seatNumbers count with 400', async () => {

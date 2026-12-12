@@ -25,5 +25,14 @@ export interface BookingRecord {
 }
 
 export interface BookingWithTravel extends BookingRecord {
+  seatNumbers: string[];
   travel: BookingTravelSummary;
+}
+
+export interface TravelSeatAvailability {
+  travelId: string;
+  category: string;
+  totalSeats: number;
+  availableSeats: number;
+  bookedSeats: string[];
 }

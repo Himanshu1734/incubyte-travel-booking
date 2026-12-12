@@ -16,9 +16,9 @@
 ---
 
 ## 2. Automated Test Counts
-- **Backend:** `15` test files, **`44/44` tests passed** (includes `auth.ratelimit.test.ts` added in Phase 11)
-- **Frontend:** `13` test files, **`37/37` tests passed** (includes `HomePage.test.tsx` added in Phase 12B)
-- **Total:** **`81/81` tests passed** across `28` test files
+- **Backend:** `16` test files, **`46/46` tests passed** (includes `booking.seats.test.ts` added on `feature/interactive-seat-selection`)
+- **Frontend:** `14` test files, **`41/41` tests passed** (includes `SeatMap.test.tsx` and `LoginAndDashboard.test.tsx` regression test)
+- **Total:** **`87/87` tests passed** across `30` test files
 
 ---
 

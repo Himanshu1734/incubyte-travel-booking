@@ -48,10 +48,19 @@ export interface BookingItem {
   userId: string;
   travelId: string;
   seats: number;
+  seatNumbers?: string[];
   unitPricePaise: number;
   totalPricePaise: number;
   status: BookingStatus;
   bookedAt: string;
   cancelledAt: string | null;
   travel: BookingTravelSummary;
+}
+
+export interface TravelSeatAvailability {
+  travelId: string;
+  category: string;
+  totalSeats: number;
+  availableSeats: number;
+  bookedSeats: string[];
 }
