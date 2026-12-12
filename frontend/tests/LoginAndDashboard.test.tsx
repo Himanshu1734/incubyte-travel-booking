@@ -153,4 +153,48 @@ describe('LoginPage & Protected Dashboard', () => {
     });
     expect(await screen.findByRole('alert')).toHaveTextContent(/Your session has expired/i);
   });
+
+  it('does not unmount Dashboard or show Verifying session flicker while refreshSession runs after login', async () => {
+    vi.spyOn(authApi, 'loginUser').mockResolvedValue({
+      token: 'valid-jwt',
+      user: {
+        id: 'u-1',
+        name: 'Himanshu Dave',
+        email: 'himanshu@example.com',
+        role: 'USER',
+        createdAt: '2026-12-11T00:00:00.000Z',
+      },
+    });
+    vi.spyOn(bookingApi, 'getMyBookings').mockResolvedValue([]);
+
+    let resolveMe!: (value: { user: { id: string; name: string; email: string; role: 'USER'; createdAt: string } }) => void;
+    vi.spyOn(authApi, 'getCurrentUser').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveMe = resolve;
+        }),
+    );
+
+    const user = userEvent.setup();
+    renderAt('/login');
+
+    await user.type(screen.getByLabelText(/Email address/i), 'himanshu@example.com');
+    await user.type(screen.getByLabelText(/^Password$/i), 'StrongPassword123');
+    await user.click(screen.getByRole('button', { name: /Sign in/i }));
+
+    expect(
+      await screen.findByRole('heading', { name: /Account Dashboard/i, level: 1 }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Verifying session/i)).not.toBeInTheDocument();
+
+    resolveMe?.({
+      user: {
+        id: 'u-1',
+        name: 'Himanshu Dave',
+        email: 'himanshu@example.com',
+        role: 'USER',
+        createdAt: '2026-12-11T00:00:00.000Z',
+      },
+    });
+  });
 });

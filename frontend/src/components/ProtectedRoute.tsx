@@ -7,7 +7,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
 
-  if (isLoading) {
+  if (isLoading && !isAuthenticated) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center">
         <LoadingSpinner label="Verifying session..." />
