@@ -26,8 +26,8 @@
 
 | Suite | Statements | Branches | Functions | Lines |
 | :--- | :--- | :--- | :--- | :--- |
-| **Backend** *(44 tests, including rate limiting)* | `83.47%` | `84.42%` | `95.83%` | `83.47%` |
-| **Frontend** *(35 tests)* | `85.19%` | `76.62%` | `64.10%` | `85.19%` |
+| **Backend** *(44 tests, including rate limiting)* | `82.06%` | `84.42%` | `95.83%` | `82.06%` |
+| **Frontend** *(37 tests, including TripVista HomePage)* | `85.91%` | `78.14%` | `66.94%` | `85.91%` |
 
 ---
 
