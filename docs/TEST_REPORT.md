@@ -46,6 +46,8 @@
 
 ---
 
-## 6. Browser E2E & Screenshot Limitation
-- Automated Playwright/Chrome E2E tests and `docs/screenshots/` were **not** executed because Chrome remote debugging (`DevToolsActivePort`) was unavailable on the host and Playwright Chromium was not installed.
-- Manual verification commands are documented in `README.md`.
+## 6. Manual Browser Demonstration & Screenshots
+- Automated Playwright/Chrome E2E tests were **not** executed because Chrome remote debugging (`DevToolsActivePort`) was unavailable on the host.
+- **Manually Demonstrated Workflows (16 screenshots saved in `docs/screenshots/`):**
+  - **Customer Interface:** Homepage (`homepage.png`), Popular Destinations (`popular-destinations.png`), Transport Categories (`transport-categories.png`), Registration (`registration.png`), Login (`login.png`), Customer Dashboard (`customer-dashboard.png`), Explore Travels (`explore-travels.png`), Search & Filters (`search-and-filters.png`), Travel Details (`travel-details.png`), Booking Confirmation (`booking-confirmation.png`), My Bookings (`my-bookings.png`), Cancellation Dialog (`cancellation-dialog.png`), and Cancelled Booking (`cancelled-booking.png`).
+  - **Admin Interface:** Admin Dashboard (`admin-dashboard.png`), Manage Travels (`admin-manage-travels.png`), and Create Travel (`admin-create-travel.png`).

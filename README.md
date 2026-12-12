@@ -147,8 +147,64 @@ cd frontend && npm run dev
 ## Testing, Coverage & CI
 
 - **Backend (`44/44` tests passed):** `cd backend && npm test` | `npm run test:coverage` | `npm run typecheck` | `npm run build`
-- **Frontend (`35/35` tests passed):** `cd frontend && npm test` | `npm run test:coverage` | `npm run typecheck` | `npm run build`
-- **Total:** **`79/79` passing tests** across `27` test files. See [TEST_REPORT.md](docs/TEST_REPORT.md) for full coverage and audit details.
+- **Frontend (`37/37` tests passed):** `cd frontend && npm test` | `npm run test:coverage` | `npm run typecheck` | `npm run build`
+- **Total:** **`81/81` passing tests** across `28` test files. See [TEST_REPORT.md](docs/TEST_REPORT.md) for full coverage and audit details.
+
+---
+
+## Application Screenshots
+
+### Customer Interface
+
+- **TripVista Homepage & Hero Search Panel**  
+  ![TripVista Homepage](docs/screenshots/homepage.png)
+
+- **Popular Destinations**  
+  ![Popular Destinations](docs/screenshots/popular-destinations.png)
+
+- **Explore by Transport Type**  
+  ![Transport Categories](docs/screenshots/transport-categories.png)
+
+- **User Registration**  
+  ![User Registration](docs/screenshots/registration.png)
+
+- **User Login**  
+  ![User Login](docs/screenshots/login.png)
+
+- **Customer Dashboard**  
+  ![Customer Dashboard](docs/screenshots/customer-dashboard.png)
+
+- **Explore Upcoming Travels**  
+  ![Explore Travels](docs/screenshots/explore-travels.png)
+
+- **Search & Multi-Criteria Filters**  
+  ![Search and Filters](docs/screenshots/search-and-filters.png)
+
+- **Travel Details & Seat Selection**  
+  ![Travel Details](docs/screenshots/travel-details.png)
+
+- **Booking Confirmation**  
+  ![Booking Confirmation](docs/screenshots/booking-confirmation.png)
+
+- **My Bookings**  
+  ![My Bookings](docs/screenshots/my-bookings.png)
+
+- **Cancellation Confirmation Dialog**  
+  ![Cancellation Dialog](docs/screenshots/cancellation-dialog.png)
+
+- **Cancelled Booking & Restored Inventory**  
+  ![Cancelled Booking](docs/screenshots/cancelled-booking.png)
+
+### Admin Interface
+
+- **Admin Dashboard Overview**  
+  ![Admin Dashboard](docs/screenshots/admin-dashboard.png)
+
+- **Manage Travels**  
+  ![Admin Manage Travels](docs/screenshots/admin-manage-travels.png)
+
+- **Create Travel Service**  
+  ![Admin Create Travel](docs/screenshots/admin-create-travel.png)
 
 ---
 
